@@ -6,7 +6,25 @@ import os
 
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv()  # local development: read keys from .env
+
+
+def _load_streamlit_secrets() -> None:
+    """On Streamlit Community Cloud, keys live in st.secrets (TOML), not in .env.
+
+    Copy them into environment variables so the rest of the code works the same everywhere.
+    """
+    try:
+        import streamlit as st
+
+        for name in ("OPENAI_API_KEY", "TAVILY_API_KEY", "OPENAI_MODEL"):
+            if not os.getenv(name) and name in st.secrets:
+                os.environ[name] = str(st.secrets[name])
+    except Exception:
+        pass  # no secrets.toml (e.g. running cli.py or tests locally)
+
+
+_load_streamlit_secrets()
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "")
